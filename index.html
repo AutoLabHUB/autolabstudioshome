@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoLab Studios • Software Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #020617;
+            --bg-soft: #020617;
+            --card: rgba(15, 23, 42, 0.92);
+            --card-border: rgba(148, 163, 184, 0.35);
+            --accent: #ef4444;
+            --accent-soft: rgba(248, 113, 113, 0.15);
+            --accent-strong: #dc2626;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background:
+                    radial-gradient(circle at 0% 0%, rgba(239, 68, 68, 0.3), transparent 55%),
+                    radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.2), transparent 50%),
+                    linear-gradient(135deg, #020617, #020617 40%, #0b1120);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .page-shell {
+            position: relative;
+            isolation: isolate;
+        }
+
+        .page-shell::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 70px 70px;
+            opacity: 0.35;
+            mix-blend-mode: soft-light;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        header {
+            padding: 20px 0 40px;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            max-width: 600px;
+            width: 100%;
+            object-fit: contain;
+            transition: transform 0.35s ease, filter 0.35s ease;
+            filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.55));
+        }
+
+        .logo:hover {
+            transform: translateY(-3px) scale(1.02);
+            filter: drop-shadow(0 18px 40px rgba(248, 113, 113, 0.45));
+        }
+
+        h1 {
+            font-size: clamp(2rem, 3vw, 2.75rem);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f97373, #fecaca);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 10% 0, rgba(248, 113, 113, 0.35), rgba(31, 41, 55, 0.95));
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(249, 250, 251, 0.85);
+        }
+
+        .tagline-pill span.dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #f97373;
+            box-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 300;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .software-section-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 36px 0 8px;
+        }
+
+        .software-section-header h2 {
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(209, 213, 219, 0.9);
+        }
+
+        .software-section-header .sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .divider {
+            height: 1px;
+            margin-bottom: 32px;
+            background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.7), transparent);
+            opacity: 0.6;
+        }
+
+        .software-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 26px;
+            padding-bottom: 40px;
+        }
+
+        .software-card {
+            position: relative;
+            background: radial-gradient(circle at 0 0, rgba(248, 113, 113, 0.14), transparent 50%),
+            var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 26px 22px 24px;
+            text-align: left;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+        }
+
+        .software-card::before {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: conic-gradient(
+                    from 220deg,
+                    rgba(248, 113, 113, 0.18),
+                    transparent 35%,
+                    transparent 65%,
+                    rgba(248, 113, 113, 0.18)
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            mix-blend-mode: soft-light;
+        }
+
+        .software-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(248, 113, 113, 0.9);
+            box-shadow: 0 30px 60px rgba(15, 23, 42, 0.9),
+            0 18px 45px rgba(248, 113, 113, 0.35);
+        }
+
+        .software-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: radial-gradient(circle at 30% 0, rgba(248, 250, 252, 0.85), rgba(148, 163, 184, 0.4));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .app-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-label {
+            margin-left: auto;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: rgba(209, 213, 219, 0.9);
+            background: rgba(15, 23, 42, 0.85);
+            white-space: nowrap;
+        }
+
+        .software-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .software-card .card-subtitle {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: rgba(248, 113, 113, 0.9);
+            margin-bottom: 10px;
+        }
+
+        .software-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 18px;
+            font-size: 0.93rem;
+        }
+
+        .card-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .launch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #fff;
+            text-decoration: none;
+            border-radius: 999px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 8px 24px rgba(248, 113, 113, 0.35);
+            white-space: nowrap;
+        }
+
+        .launch-btn span.icon {
+            font-size: 1rem;
+            translate: 0 0;
+            transition: translate 0.2s ease;
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 32px rgba(248, 113, 113, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .launch-btn:hover span.icon {
+            translate: 2px 0;
+        }
+
+        .meta-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 26px 0 10px;
+            border-top: 1px solid rgba(75, 85, 99, 0.6);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        footer span.dot {
+            display: inline-block;
+            width: 3px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.7);
+            margin: 0 8px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding-top: 8px;
+            }
+
+            .software-section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .software-section-header h2 {
+                font-size: 0.85rem;
+            }
+
+            .software-grid {
+                gap: 18px;
+            }
+
+            .software-card {
+                padding: 22px 18px 20px;
+            }
+
+            .card-footer-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .launch-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .logo {
+                max-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="https://static.wixstatic.com/media/f71431_f7e1101c56a845fcb19916c22776ef2e~mv2.png"
+                     alt="AutoLab Studios Logo"
+                     class="logo">
+            </div>
+
+            <div class="tagline-pill">
+                <span class="dot"></span>
+                SOFTWARE SUITE
+            </div>
+
+            <h1>Building the future, one application at a time.</h1>
+            <p class="tagline">
+                Explore a curated collection of in-house apps crafted to solve real-world problems with elegant, practical software.
+            </p>
+        </header>
+
+        <main>
+            <div class="software-section-header">
+                <h2>Available Applications</h2>
+                <div class="sub">Launch instantly in your browser</div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="software-grid">
+                <!-- ScribeDesk Ticketing System -->
+                <div class="software-card">
+                    <div class="card-meta-row">
+                        <div class="app-icon">
+                            <img src="https://static.wixstatic.com/media/f71431_181b8170f0db4c14a1daacf7b453fbb7~mv2.png"
+                                 alt="ScribeDesk Icon">
+                        </div>
+                        <div class="card-label">Support & Ops</div>
+                    </div>
+
+                    <h3>ScribeDesk</h3>
+                    <div class="card-subtitle">Ticketing System</div>
+                    <p>
+                        Streamline your customer support with an intelligent ticketing workspace that helps your team capture,
+                        triage, and resolve requests without losing context.
+                    </p>
+
+                    <div class="card-footer-row">
+                        <a href="https://scribedesk.autolabstudios.com" class="launch-btn">
+                            <span>Launch App</span>
+                            <span class="icon">↗</span>
+                        </a>
+                        <div class="meta-text">Runs in-browser • No install required</div>
+                    </div>
+                </div>
+
+                <!-- BabyBeat Heart Monitor -->
+                <div class="software-card">
+                    <div class="card-meta-row">
+                        <div class="app-icon">
+                            <img src="https://static.wixstatic.com/media/f71431_9b6f9d762175421da7222d562ab670a7~mv2.jpg"
+                                 alt="BabyBeat Icon">
+                        </div>
+                        <div class="card-label">Experimental</div>
+                    </div>
+
+                    <h3>BabyBeat</h3>
+                    <div class="card-subtitle">Heartbeat Monitor</div>
+                    <p>
+                        A research-grade prototype that helps you visualise and track heartbeat patterns using accessible hardware.
+                        Designed for experimentation and education, not as a medical device.
+                    </p>
+
+                    <div class="card-footer-row">
+                        <a href="https://babybeat.autolabstudios.com" class="launch-btn">
+                            <span>Launch App</span>
+                            <span class="icon">↗</span>
+                        </a>
+                        <div class="meta-text">Browser-based prototype • Use with care</div>
+                    </div>
+                </div>
+
+                <!-- Add more cards as needed -->
+            </div>
+        </main>
+
+        <footer>
+            <p>
+                &copy; 2024 AutoLab Studios<span class="dot"></span>All rights reserved.
+            </p>
+        </footer>
+    </div>
+</div>
+</body>
+</html>
